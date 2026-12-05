@@ -10,3 +10,4 @@ Course assignments, one folder per practice.
 | [P04](P04/) | Refactoring: protocols for store and sender, R6 met, 8 tests |
 | [P05](P05/) | Bounded contexts: quality scenarios S1–S6, contexts, rule owners, context map |
 | [P06](P06/) | Modular monolith: 4 modules, wiring in main.py, 3 import-linter border checks, ADR-001 |
+| [P07](P07/) | HTTP API (FastAPI) + PostgreSQL: contract, 3 endpoints, 4 API tests, booking survives a restart |
