@@ -1,0 +1,4 @@
+FAIL: test_a_booking_and_a_cancel_make_the_next_search_fresh (test_api.ApiTests.test_a_booking_and_a_cancel_make_the_next_search_fresh)
+AssertionError: '{"ch[60 chars]r":"R8","type":"Deluxe"}],"next":null}' != '{"ch[60 chars]r":"R7","type":"Standard"},{"number":"R8","typ[22 chars]ull}'
+Ran 6 tests in 0.080s
+FAILED (failures=1)

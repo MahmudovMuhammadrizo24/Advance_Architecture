@@ -11,3 +11,4 @@ Course assignments, one folder per practice.
 | [P05](P05/) | Bounded contexts: quality scenarios S1–S6, contexts, rule owners, context map |
 | [P06](P06/) | Modular monolith: 4 modules, wiring in main.py, 3 import-linter border checks, ADR-001 |
 | [P07](P07/) | HTTP API (FastAPI) + PostgreSQL: contract, 3 endpoints, 4 API tests, booking survives a restart |
+| [P08](P08/) | Measure, then cache: GET /stats, measurement tool, Redis cache-aside with invalidation, ADR-002 |

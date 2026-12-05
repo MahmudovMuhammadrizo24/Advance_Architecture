@@ -1,0 +1,5 @@
+1000 searches for 2026-11-12 to 2026-11-14
+Average: 0.8 ms
+p95: 1.2 ms
+Total: 0.8 s
+GET /stats difference: {"searches":1000,"databaseQueries":2,"cacheHits":999,"cacheMisses":1}

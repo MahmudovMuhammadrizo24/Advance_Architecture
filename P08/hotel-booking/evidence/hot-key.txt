@@ -1,0 +1,18 @@
+1000 searches for 2026-12-31 to 2027-01-02
+Average: 0.8 ms
+p95: 1.1 ms
+Total: 0.8 s
+GET /stats difference: {"searches":1000,"databaseQueries":2,"cacheHits":999,"cacheMisses":1}
+$ redis-cli KEYS "availability:*"
+availability:v0:2026-11-12:2026-11-14
+availability:v0:2026-12-31:2027-01-02
+$ book a New Year stay, search once, KEYS again
+{"id":"R102","status":"Confirmed","notificationFailed":false}
+201
+{"checkIn":"2026-12-31","checkOut":"2027-01-02","rooms":[{"number":"R7","type":"Standard"}],"next":null}
+200
+availability:v0:2026-11-12:2026-11-14
+availability:v0:2026-12-31:2027-01-02
+availability:v1:2026-12-31:2027-01-02
+availability:version
+availability:version = 1
