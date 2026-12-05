@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="context-map" name="Context map">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rooms" value="&lt;b&gt;Rooms (Inventory)&lt;/b&gt;&lt;br&gt;Keeps: room number, type, nightly price&lt;br&gt;Status: in service / out of service&lt;br&gt;Owns: out-of-service rule, price by type" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="300" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="payments" value="&lt;b&gt;Payments&lt;/b&gt;&lt;br&gt;Keeps: deposits and their amounts&lt;br&gt;Status: Paid / Declined&lt;br&gt;Owns: 30% deposit, refund only if Paid" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;align=center;" vertex="1" parent="1">
+          <mxGeometry x="680" y="60" width="300" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations" value="&lt;b&gt;Reservations&lt;/b&gt;&lt;br&gt;Keeps: guests, stays, reservations (R101)&lt;br&gt;Status: Confirmed / Cancelled&lt;br&gt;Owns: no two Confirmed share a night" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="400" width="300" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;Keeps: messages and channel (email / SMS)&lt;br&gt;Status: Sent / Failed&lt;br&gt;Owns: a failed message never changes a booking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;align=center;" vertex="1" parent="1">
+          <mxGeometry x="680" y="400" width="300" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="Asks: which rooms exist?" style="endArrow=block;endFill=1;html=1;strokeColor=#333333;strokeWidth=2;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="reservations" target="rooms">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="Asks: take a deposit (P17)" style="endArrow=block;endFill=1;html=1;strokeColor=#333333;strokeWidth=2;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="reservations" target="payments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="Announces: ReservationConfirmed" style="endArrow=block;endFill=1;html=1;dashed=1;dashPattern=1 4;strokeColor=#2E7D32;strokeWidth=2;fontColor=#2E7D32;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="reservations" target="notifications">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="modules" name="Modules">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="res" value="&lt;b&gt;Reservations module&lt;/b&gt;&lt;br&gt;BookingService, booking rule" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="390" y="40" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="rc" value="&lt;b&gt;Rooms contract&lt;/b&gt;&lt;br&gt;Room, RoomCatalog" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="60" y="260" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pc" value="&lt;b&gt;Payments contract&lt;/b&gt;&lt;br&gt;PaymentService, PaymentStatus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="420" y="260" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="nc" value="&lt;b&gt;Notifications contract&lt;/b&gt;&lt;br&gt;Confirmation, NotificationSender" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="780" y="260" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ni" value="&lt;b&gt;Notifications internal&lt;/b&gt;&lt;br&gt;EmailNotificationSender" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="780" y="480" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="u1" value="Uses" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#333333;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="res" target="rc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="u2" value="Uses" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#333333;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="res" target="pc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="u3" value="Uses" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#333333;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="res" target="nc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="im" value="Implements" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#333333;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ni" target="nc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fb" value="Forbidden" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#CC0000;fontColor=#CC0000;strokeWidth=2;labelBackgroundColor=#FFFFFF;exitX=0;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="res" target="ni">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="390" y="520" /></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

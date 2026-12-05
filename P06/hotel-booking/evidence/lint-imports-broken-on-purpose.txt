@@ -1,0 +1,14 @@
+Broken contracts
+----------------
+
+Reservations uses only the public contracts of other modules
+------------------------------------------------------------
+
+hotel_booking.reservations is not allowed to import 
+hotel_booking.notifications.internal:
+
+-   hotel_booking.reservations.booking -> hotel_booking.notifications.internal 
+(l.8)
+
+
+OK

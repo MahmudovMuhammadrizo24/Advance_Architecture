@@ -9,3 +9,4 @@ Course assignments, one folder per practice.
 | [P03](P03/) | Requirements R1–R6 and the first hotel-booking version |
 | [P04](P04/) | Refactoring: protocols for store and sender, R6 met, 8 tests |
 | [P05](P05/) | Bounded contexts: quality scenarios S1–S6, contexts, rule owners, context map |
+| [P06](P06/) | Modular monolith: 4 modules, wiring in main.py, 3 import-linter border checks, ADR-001 |
