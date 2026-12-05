@@ -1,0 +1,7 @@
+Command (Terminal B, while the child was waiting for input):
+ps -o pid,ppid,stat,%cpu,vsz,rss,nlwp,comm -p 169
+
+  PID  PPID STAT %CPU    VSZ   RSS NLWP COMMAND
+  169   167 S    38.1  37320 13352    1 python3
+
+ls /proc/169/fd | wc -l  ->  3   (stdin, stdout, stderr; paths not copied)

@@ -1,0 +1,10 @@
+PARENT: PID=187 calling fork()
+PARENT: fork() returned child PID 189; calling waitpid()
+CHILD: started
+CHILD: PID=189 PPID=187
+CHILD: platform=Linux Python=3.13.18
+CHILD: CPU phase for 0.75 seconds...
+CHILD: CPU phase complete (9869677 loop iterations).
+CHILD: press Enter to continue and write synthetic lab output: CHILD: wrote synthetic data to output/child-result.txt
+CHILD: exiting with code 7.
+PARENT: waitpid() returned; child exit code was 7.

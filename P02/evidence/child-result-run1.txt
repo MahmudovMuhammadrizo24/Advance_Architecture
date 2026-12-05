@@ -1,0 +1,6 @@
+P02 synthetic lab output
+child_pid=169
+parent_pid=167
+platform=Linux
+cpu_iterations=10168342
+requested_exit_code=7

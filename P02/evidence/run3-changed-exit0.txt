@@ -1,0 +1,10 @@
+PARENT: starting child with this Python runtime: /usr/local/bin/python3
+PARENT: child PID is 194; waiting for it to exit.
+CHILD: started
+CHILD: PID=194 PPID=192
+CHILD: platform=Linux Python=3.13.18
+CHILD: CPU phase for 1.5 seconds...
+CHILD: CPU phase complete (20567228 loop iterations).
+CHILD: press Enter to continue and write synthetic lab output: CHILD: wrote synthetic data to output/child-result.txt
+CHILD: exiting with code 0.
+PARENT: wait() returned; child exit code was 0.
