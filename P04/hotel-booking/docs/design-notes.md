@@ -49,7 +49,7 @@ Restarting the program loses every reservation. `BookingService` also depends on
 
 ### Step 2 safety net
 Before refactoring, write tests that describe what P03 does today. They must pass before **and** after the refactoring.
-Result on the P03 code: **6 tests, all passing** (`dart test`, see [../evidence/test-output.txt](../evidence/test-output.txt)).
+Result on the P03 code: **6 tests, all passing** (`dart test`, see [P03 evidence/test-output.txt](../../../P03/hotel-booking/evidence/test-output.txt); the unchanged file is kept in [../step2/](../step2/)).
 All tests build the service through one helper, `newService()`, so P04 only has to change that one function.
 
 ---
