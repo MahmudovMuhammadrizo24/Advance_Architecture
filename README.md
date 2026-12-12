@@ -7,6 +7,7 @@ Course assignments (PDP University), one folder per practice. All code is in **D
 | [P01](P01/) | Course introduction workshop and project baseline (ticket-booking app), with an in-memory Dart model of the rules and 8 tests |
 | [P02](P02/) | Watch a process live: Dart parent/child with `Process.start`, process-tree observation on Windows, worksheet |
 | [P03](P03/) | Requirements R1–R6 and the first hotel-booking version: one Dart library, 6 tests, race demo (double booking through an `await` gap) |
+| [P04](P04/) | Refactoring: `ReservationStore` and `NotificationSender` interfaces, SMS added without editing the service, R6 met, 8 tests |
 
 ## Run
 
