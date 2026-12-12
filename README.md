@@ -10,6 +10,7 @@ Course assignments (PDP University), one folder per practice. All code is in **D
 | [P04](P04/) | Refactoring: `ReservationStore` and `NotificationSender` interfaces, SMS added without editing the service, R6 met, 8 tests |
 | [P05](P05/) | Bounded contexts: quality scenarios S1–S6, 4 contexts, rule owners, context map (draw.io); P04 code unchanged, 8 tests |
 | [P06](P06/) | Modular monolith: 4 modules (contract + `internal/`), wiring in `bin/main.dart`, Dart border checker for 3 rules, ADR-001, 12 tests |
+| [P07](P07/) | HTTP API (shelf) + PostgreSQL 18: OpenAPI contract, 3 endpoints, 4 API tests, capacity estimate, booking survives a restart, 16 tests |
 
 ## Run
 

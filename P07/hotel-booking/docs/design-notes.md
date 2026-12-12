@@ -1,0 +1,194 @@
+# Design notes
+
+## P03 · First version: what the code looked like and what was wrong with it
+
+### Structure
+Everything lives in one library, `lib/hotel_booking.dart`. The demo is in `bin/main.dart`.
+
+| Class | Job |
+|---|---|
+| `DateRange` | The stay. `isValid` (R4) and `overlaps()` (half-open, R3) |
+| `Guest`, `Room` | Plain data (`Room` compares by number and type) |
+| `Reservation` | Id, guest, room, stay and status. `blocks(room, stay)` is the booking rule. `cancel()` implements R5 |
+| `ReservationStore` | Keeps reservations in a Dart `List` in memory |
+| `EmailSender` | Simulated email: it only counts messages |
+| `BookingService` | `findFreeRooms` (R1), `reserve` (R2–R4), `cancel` (R5) |
+
+### Problem 1 · Race: two guests get the same room (breaks R3)
+`dart run bin/main.dart --race` output:
+
+```text
+Maya and Omar both book R7 for 12-14 Nov at the same moment...
+Maya: Accepted R101
+Omar: Accepted R102
+Confirmed reservations for R7 on 12-14 Nov: 2
+Double booking! Both requests checked before either one saved.
+```
+
+**Why:** `reserve()` does *check* (`hasOverlap`) and then *save* as two separate steps, with an `await` between them. Dart runs one isolate on one thread, so there are no threads to race. But every `await` hands control back to the event loop, and another request can run in that gap. Omar's check ran while Maya's request was waiting between her check and her save, so both saw R7 as free.
+Checking availability is not the same as reserving the room.
+
+In the demo the gap is a 500 ms delay that stands in for a database round trip. Even a zero delay is a gap: `await Future.delayed(Duration.zero)` still lets other work run first.
+
+**Not fixed in P03.** Later practices make the check and the save one atomic step: in memory, by not awaiting between them; with a database, by a transaction or a constraint.
+
+### Problem 2 · BookingService is welded to EmailSender (blocks R6 and SMS)
+The `BookingService` constructor takes the concrete class `EmailSender`. This causes three problems:
+- Adding SMS means editing `BookingService`.
+- A test cannot swap in a sender that fails on purpose, so R6 cannot be tested.
+- If sending throws after `store.save()`, the error escapes `reserve()`. The booking is saved, but the caller gets an error instead of `Accepted`.
+
+**Plan for P04:** put the sender behind an interface (`abstract interface class NotificationSender`), catch a failed send inside `reserve()` and report it in the result, and build the service with whichever sender is passed in.
+
+### Problem 3 · Storage is a list in memory
+Restarting the program loses every reservation. `BookingService` also depends on the concrete `ReservationStore`.
+**Plan for P04:** a `ReservationStore` interface with an `InMemoryReservationStore` implementation. A later practice adds a database version.
+
+### Problem 4 · Reservation ids come from the count
+`R${101 + store.count()}` gives the same id to two requests that save before either one is counted, and it would also repeat if reservations were ever deleted. In the race demo the ids happen to differ (R101, R102) only because the saves run one after another. This is noted for later and is not fixed now.
+
+### Step 2 safety net
+Before refactoring, write tests that describe what P03 does today. They must pass before **and** after the refactoring.
+Result on the P03 code: **6 tests, all passing** (`dart test`, see [P03 evidence/test-output.txt](../../../P03/hotel-booking/evidence/test-output.txt); the unchanged file is kept in [../step2/](../step2/)).
+All tests build the service through one helper, `newService()`, so P04 only has to change that one function.
+
+---
+
+## P04 · Refactoring: same behaviour, cleaner structure
+
+**Goal:** make the code easy to change without changing what it does.
+**Proof that nothing changed:** the demo prints exactly the same 9 lines as P03 (compared with `diff`: identical, see `evidence/demo-output.txt`), and the 6 Step 2 tests still pass with only `newService()` changed.
+
+### What changed
+
+| Before (P03) | After (P04) | Why |
+|---|---|---|
+| One library `lib/hotel_booking.dart` | `lib/src/domain.dart`, `stores.dart`, `notifications.dart` and `booking.dart`; `lib/hotel_booking.dart` only exports them | Each file has one job |
+| `BookingService(rooms, ReservationStore, EmailSender)`, concrete classes | `BookingService(rooms, ReservationStore store, NotificationSender notifications)`, two **interfaces** (`abstract interface class`) | Dependency inversion: the service depends on what it needs, not on a concrete class |
+| `ReservationStore` class | `ReservationStore` interface and `InMemoryReservationStore` | P07 can add a PostgreSQL store without touching `BookingService` |
+| `EmailSender` class with a synchronous method | `NotificationSender` interface with `Future<void> sendConfirmation(...)`, `EmailNotificationSender` and `SmsNotificationSender` | SMS was added as **one new class**. `BookingService` was not edited (open/closed). Async because a real sender waits for the network |
+| A send error would escape `reserve()` | `try { await ... } on Object` after `save()`, returning `BookingResult(..., notificationFailed: true)` | **R6 is now met** |
+| Tests could only use the real email class | `bin/main.dart` is the one place that chooses the real store and sender | Tests build the service with fakes |
+
+`abstract interface class` means other code can only `implement` it, not `extend` it, so a sender cannot inherit hidden behaviour.
+The `await` inside the `try` matters: without it, an error from the sender's `Future` would not be caught there.
+
+### Dependency direction
+
+```text
+bin/main.dart ──builds──► BookingService ──uses──► ReservationStore   (interface) ◄── InMemoryReservationStore
+                                          └─uses──► NotificationSender (interface) ◄── Email / Sms / Fake sender
+```
+
+### Tests: 8 passing
+The 6 Step 2 tests carry over; only `newService()` changed (it now takes a `FakeNotificationSender`, and the confirmation test checks `['R101', 'R102']` instead of a count). 2 new tests were added:
+- `R6: a failed confirmation keeps the booking`: a fake sender throws, but the result is still `Accepted R101`, `notificationFailed` is true and 1 booking is saved (**R6**).
+- `SMS confirmations need no change to BookingService`: the SMS sender plugs in with no change to `BookingService`.
+
+The original Step 2 file is kept unchanged in `step2/`. It is written against the P03 API, so it is excluded from analysis here and runs in P03.
+
+### Still not fixed (on purpose)
+The race demo still double-books R7 (`evidence/race-output.txt`). Refactoring changes structure, not behaviour. The `await` gap between check and save is fixed in the concurrency practices. Problem 4 (ids from the count) is also still open.
+
+---
+
+# P06 design notes
+
+## Before
+- Tests: `dart test` → 8 passing.
+- Demo: `dart run bin/main.dart` → the nine lines (Free rooms R7, R8 … Confirmation emails sent: 2).
+- Race: `dart run bin/main.dart --race` → "Double booking!" (2 Confirmed reservations for R7).
+
+## Modules
+
+| Module | Public contract (others may use) | Internal code (only the module, the wiring and the tests) |
+|---|---|---|
+| Rooms | `lib/rooms/rooms.dart`: `Room`, `RoomCatalog` (the room catalog promise) | `lib/rooms/internal/`: `InMemoryRoomCatalog` |
+| Reservations | `lib/reservations/reservations.dart`: `BookingService`, `BookingResult`, `Reservation`, `DateRange`, `Guest`, `ReservationStatus`, `ReservationStore` | `lib/reservations/internal/`: `InMemoryReservationStore` |
+| Payments | `lib/payments/payments.dart`: `PaymentStatus`, `PaymentService` | `lib/payments/internal/`: `SimulatedPaymentService` |
+| Notifications | `lib/notifications/notifications.dart`: `Confirmation`, `NotificationSender` | `lib/notifications/internal/`: `EmailNotificationSender`, `SmsNotificationSender` |
+
+Dart: one folder per module. `<module>.dart` is the contract, `internal/` holds the internal classes. `bin/main.dart` is the only app file that imports `internal/`. The tests may import it too.
+
+Notifications now gets its own `Confirmation` (reservation id, guest email, room number, check-in and check-out) instead of the `Reservation` class, so there is no dependency circle.
+
+`PaymentService.takeDeposit` takes the amount in whole cents (`int`), because Dart has no built-in decimal type and a `double` would round money.
+
+## Architecture rules
+1. Reservations uses only the public contracts of other modules (never `<module>/internal/`).
+2. Rooms does not depend on any other module.
+3. Payments and Notifications do not depend on Reservations.
+
+Dart has no import-linter, so `tool/border_check.dart` reads the `import`, `export` and `part` lines of every file in `lib/`, resolves them to paths and checks the 3 rules.
+- `dart run tool/check_borders.dart` → "Borders: 3 kept, 0 broken." ([evidence/borders-green.txt](../evidence/borders-green.txt))
+- `test/architecture_test.dart` runs the same check inside `dart test`, plus one test that makes sure the checker really sees imports (so an empty result cannot pass by accident).
+
+## Broken on purpose
+Rule 1 failed when line 2 of `lib/reservations/booking.dart` imported `../notifications/internal/senders.dart`. The message named `reservations/booking.dart -> notifications/internal/senders.dart (l.2)`, and the result was "Borders: 2 kept, 1 broken." (exit code 1). ([evidence/borders-broken-on-purpose.txt](../evidence/borders-broken-on-purpose.txt))
+- The 8 behaviour tests stayed green. Only the border test failed (11 passed, 1 failed).
+- `dart analyze` only warned "Unused import". If the import had been used, the analyzer would have said nothing: it does not know our borders.
+
+After the line was removed, all 3 borders were kept again.
+
+## After
+- Tests: 12 passing (8 behaviour + 3 borders + 1 checker self-test), and `dart run tool/check_borders.dart` → 3 kept.
+- Demo: the same nine lines as before (compared with `diff`).
+- Race: still "Double booking!" (P09 fixes it in the database).
+
+---
+
+# P07 design notes
+
+## Before
+- Tests: `dart test` → 12 passing (8 behaviour + 3 borders + 1 checker self-test).
+- The app is a console program: no address to send a search to, and every reservation is lost when it stops.
+
+## What changed
+| Part | P07 change |
+|---|---|
+| `pubspec.yaml` | + shelf 1.4.3, shelf_router 1.1.5, postgres 3.5.20 |
+| `lib/api.dart` | **NEW**, outside the four modules: `GET /rooms/availability`, `POST /reservations`, `DELETE /reservations/{id}`, `GET /openapi.yaml` |
+| `lib/rooms/rooms.dart` | `RoomCatalog.all()` returns `FutureOr<List<Room>>`: a list answers at once, the database later |
+| `lib/reservations/booking.dart` | Every `ReservationStore` method returns `FutureOr`, and `BookingService` awaits each answer. `findFreeRooms` and `cancel` are now `async`. The booking rule did not change |
+| `lib/rooms/internal/postgres_room_catalog.dart` | **NEW**: `SELECT number, type FROM rooms` |
+| `lib/reservations/internal/postgres_reservation_store.dart` | **NEW**: the store promise in SQL, plus `saveChanges()` for the unit of work |
+| `bin/main.dart` | No argument starts the API on http://localhost:5080 with the PostgreSQL stores; `--demo` and `--race` keep the lists |
+| `db/init.sql`, `docker-compose.yml` | **NEW**: the two tables (one per module, no foreign key) and PostgreSQL 18 |
+
+`lib/api.dart` uses only the public contracts, so the three border rules needed nothing new. The PostgreSQL classes are internal code, and only `bin/main.dart` names them.
+
+## API decisions
+- **Order of free rooms:** text order of the room number, so R10 comes before R7. `after` compares text the same way, so a client can always continue from `next`.
+- **What a client compares:** the `title` of an error (Unavailable, InvalidDates, UnknownRoom, InvalidRequest, NotFound). `detail` is a sentence for people and may change.
+- **Room types:** not a fixed list in the API. They are catalog data from the rooms table, so a new type needs no API change.
+
+The endpoint only checks what `BookingService` cannot know: the shape of the request, real dates, and whether the room exists. Overlaps and dates in the wrong order are still decided by `BookingService`, so the rule stays in one place.
+
+## Unit of work
+Each request gets a fresh `PostgresReservationStore`. `save` inserts at once (so a second R101 is refused by the primary key). `find` remembers each reservation it hands out with its status; `cancel` only changes the object in memory; `saveChanges()` at the end of the request writes `UPDATE ... SET status` for every reservation whose status changed.
+
+## API tests
+A shelf app is a function from `Request` to `Response`, so `test/api_test.dart` calls it directly with the list store: no server, no network, no database.
+
+| Test | Request | Expected |
+|---|---|---|
+| Search | GET /rooms/availability?checkIn=2026-11-12&checkOut=2026-11-14 | 200 and the exact body with R7 and R8 |
+| Book, then book again | POST Maya R7 12–14 Nov; POST Omar R7 13–15 Nov | 201 `{"id":"R101",...}`, then 409 Unavailable |
+| Wrong dates | POST with checkOut equal to checkIn | 400 InvalidDates as `application/problem+json` |
+| Cancel twice | POST Maya, DELETE /reservations/R101 twice | 204, then 404 NotFound |
+
+Broken on purpose: changing the expected 409 to 201 made the second test fail (`Expected: <201> Actual: <409>`), then it was changed back ([../evidence/api-test-broken-on-purpose.txt](../evidence/api-test-broken-on-purpose.txt)).
+
+## Running PostgreSQL without Docker
+This laptop has no Docker. `docker-compose.yml` is kept exactly as the course gives it, but the checks ran on a separate PostgreSQL 18 instance (its own data folder, port 15432, user and password `hotel`), created with `initdb` and filled with the same `db/init.sql`. The app reads the port from `HOTEL_DB_PORT`, as the sheet allows when 5432 is taken. The P07 README has the commands.
+
+## Windows finding: stopping the app
+After the first stop, the "stopped" app still answered on port 5080. As in P02, `dart.exe` is only a launcher: stopping it left the `dartvm.exe` child that runs `bin/main.dart` listening. Only after that process was stopped was port 5080 free. A restart check must therefore confirm the port is free, or it can "pass" without a restart at all.
+
+## After
+- Tests: `dart test` → **16 passing**: 8 behaviour + 4 architecture + 4 API ([../evidence/test-output.txt](../evidence/test-output.txt)). The course's Dart version counts 15 (its border check has no self-test).
+- Borders: 3 kept, 0 broken.
+- Demo: the same nine lines as before, except that `Maya cancels R101` now prints `True`, as the course output does (P03–P06 printed Dart's `true`).
+- API on PostgreSQL: the seven requests and the restart check all gave exactly the expected answers ([api-check.md](api-check.md)).
+- Race: still "Double booking!" (P09 fixes it in the database).
+- Open for P08: at the peak, 3.33 searches a second ask PostgreSQL 40 questions each, 133 queries a second for answers that hardly change.

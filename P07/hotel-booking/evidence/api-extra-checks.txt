@@ -1,0 +1,28 @@
+## Search 15-17 Nov with limit=1: one room and next
+{"checkIn":"2026-11-15","checkOut":"2026-11-17","rooms":[{"number":"R7","type":"Standard"}],"next":"R7"}
+200
+## Next page: after=R7
+{"checkIn":"2026-11-15","checkOut":"2026-11-17","rooms":[{"number":"R8","type":"Deluxe"}],"next":null}
+200
+## limit=0
+{"title":"InvalidRequest","status":400,"detail":"limit must be a whole number from 1 to 100."}
+400
+## Not a real date (2026-02-30)
+{"title":"InvalidDates","status":400,"detail":"checkIn and checkOut must be dates such as 2026-11-12."}
+400
+## Room R99
+{"title":"UnknownRoom","status":400,"detail":"There is no room R99."}
+400
+## Body without guestEmail
+{"title":"InvalidRequest","status":400,"detail":"The body must be JSON with guestName, guestEmail, room, checkIn and checkOut."}
+400
+## GET /openapi.yaml (first 3 lines)
+openapi: 3.1.0
+info:
+  title: Hotel booking API
+
+## The database refuses a wrong row by itself
+ERROR:  duplicate key value violates unique constraint "reservations_pkey"
+DETAIL:  Key (id)=(R101) already exists.
+ERROR:  new row for relation "reservations" violates check constraint "reservations_check"
+DETAIL:  Failing row contains (R103, Omar, omar@example.com, R8, 2026-11-15, 2026-11-15, Confirmed).

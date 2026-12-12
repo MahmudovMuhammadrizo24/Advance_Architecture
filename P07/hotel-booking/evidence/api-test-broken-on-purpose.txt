@@ -1,0 +1,17 @@
+Broken on purpose: in 'booking answers 201, then 409' the second expect was changed from 409 to 201.
+
+$ dart test test/api_test.dart
++1 -1: API: booking answers 201, then 409 for a shared night [E]
+  Expected: <201>
+    Actual: <409>
+  
+  package:matcher          expect
+  test\api_test.dart 82:5  main.<fn>
+  
++3 -1: Some tests failed.
+
+Failing tests:
+  test/api_test.dart: API: booking answers 201, then 409 for a shared night
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
