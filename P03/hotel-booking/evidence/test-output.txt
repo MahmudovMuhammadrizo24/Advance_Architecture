@@ -1,0 +1,16 @@
+$ dart --version
+Dart SDK version: 3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on "windows_x64"
+
+$ dart analyze
+Analyzing hotel-booking...
+No issues found!
+
+$ dart test -r expanded
+00:00 +0: loading test\booking_service_test.dart
+00:00 +0: test\booking_service_test.dart: R2: Maya gets R7 when it is free
+00:00 +1: test\booking_service_test.dart: R3: Omar is refused when a night is shared
+00:00 +2: test\booking_service_test.dart: R3 boundary: Nora can arrive on the day Maya leaves
+00:00 +3: test\booking_service_test.dart: R4: check-out must be after check-in
+00:00 +4: test\booking_service_test.dart: R5: cancelling frees the room again
+00:00 +5: test\booking_service_test.dart: R2: one confirmation per accepted booking
+00:00 +6: All tests passed!
