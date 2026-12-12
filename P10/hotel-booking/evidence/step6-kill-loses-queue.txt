@@ -1,0 +1,26 @@
+$ dart run tool/burst.dart   (HOTEL_EMAIL_SECONDS=1, capacity 10), then the process is killed
+Sending 30 bookings, one after another...
+
+Accepted: 30
+Rejected: 0
+Slowest booking: 201 ms
+Total: 0.5 s
+
+GET /stats
+{"searches":0,"databaseQueries":90,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":11,"notificationsRejected":19,"notificationsCompleted":0,"notificationsQueued":10}
+$ GET /stats just before the kill
+{"searches":0,"databaseQueries":90,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":11,"notificationsRejected":19,"notificationsCompleted":0,"notificationsQueued":10}
+$ Stop-Process (TerminateProcess: no Ctrl+C, no chance to drain, like kill -9)
+stopped the app (PID 5752)
+$ GET /stats after the kill
+000
+(000: nothing answers any more)
+
+## Everything the app printed (no shutdown lines: it never got the chance):
+Listening on http://localhost:5080 (PostgreSQL on port 15432, Redis on port 6379, slow step 0 ms, queue capacity 10)
+
+[exited with code 127]
+
+$ psql: the reservations
+30 Confirmed reservations
+Every room is still booked. The confirmations that were still queued are gone: no table, no log line and no counter records them now.

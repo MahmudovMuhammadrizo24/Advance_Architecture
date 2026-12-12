@@ -1,0 +1,15 @@
+$ dart run tool/burst.dart   (Step 5: HOTEL_EMAIL_SECONDS=1, the default capacity of 10, one worker)
+Sending 30 bookings, one after another...
+
+Accepted: 30
+Rejected: 0
+Slowest booking: 237 ms
+Total: 0.5 s
+
+GET /stats
+{"searches":0,"databaseQueries":90,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":11,"notificationsRejected":19,"notificationsCompleted":0,"notificationsQueued":10}
+GET /stats again, polled every 0.5 s until the worker had caught up (11 emails at 1 s each):
+{"searches":0,"databaseQueries":90,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":11,"notificationsRejected":19,"notificationsCompleted":11,"notificationsQueued":0}
+
+$ psql: how many of the 30 guests have their room
+30 Confirmed reservations

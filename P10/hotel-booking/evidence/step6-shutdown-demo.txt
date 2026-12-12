@@ -1,0 +1,11 @@
+$ dart run tool/shutdown_demo.dart   (Step 6: the real queue and its close(), in one process)
+Stopping the app with 10 confirmations accepted and 3 sent so far...
+Draining the notification queue: 6 to go
+Notification worker stopped.
+accepted=10  completed=10  queued=0
+Nobody was owed an email.
+
+Stopping the app with 10 confirmations accepted and 3 sent so far...
+(no drain) Notification worker stopped.
+accepted=10  completed=4  queued=6
+accepted == completed + queued: true

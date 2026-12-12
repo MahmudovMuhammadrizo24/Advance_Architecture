@@ -1,0 +1,4 @@
+## Step 1: one booking, HOTEL_EMAIL_SECONDS=1, the email sent inside the request
+$ curl.exe -s -w "\n%{http_code} in %{time_total} s\n" -X POST ... Maya, R7, 24-25 Dec
+{"id":"R101","status":"Confirmed","notificationFailed":false}
+201 in 1.163382 s

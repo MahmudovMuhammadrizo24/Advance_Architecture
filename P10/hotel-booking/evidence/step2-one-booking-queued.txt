@@ -1,0 +1,10 @@
+## Step 2: one booking, HOTEL_EMAIL_SECONDS=1, the email handed to the queue
+{"id":"R101","status":"Confirmed","notificationFailed":false}
+201 in 0.091820 s
+$ GET /stats right after
+{"searches":0,"databaseQueries":3,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":1,"notificationsRejected":0,"notificationsCompleted":0,"notificationsQueued":0}
+$ GET /stats about a second later
+{"searches":0,"databaseQueries":3,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":1,"notificationsRejected":0,"notificationsCompleted":1,"notificationsQueued":0}
+## A second booking, now that the app is warm
+{"id":"R102","status":"Confirmed","notificationFailed":false}
+201 in 0.017164 s

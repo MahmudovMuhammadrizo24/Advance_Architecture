@@ -1,0 +1,12 @@
+## The drain limit: HOTEL_DRAIN_SECONDS=2, HOTEL_EMAIL_SECONDS=1, capacity 10 (app started from PowerShell, so Ctrl+C reaches it)
+$ dart run tool/burst.dart, then Ctrl+C at once
+Accepted: 30
+GET /stats: {..."notificationsAccepted":11,"notificationsRejected":19,"notificationsCompleted":0,"notificationsQueued":10}
+Ctrl+C sent: True
+
+## The app's own output:
+Listening on http://localhost:5080 (PostgreSQL on port 15432, Redis on port 6379, slow step 0 ms, queue capacity 10)
+Stopping the app with 11 confirmations accepted and 1 sent so far...
+Draining the notification queue: 9 to go
+Drain limit of 2 s reached: 8 confirmations will not be sent (7 still queued, 1 in flight).
+accepted=11  completed=3  queued=7  rejected=19

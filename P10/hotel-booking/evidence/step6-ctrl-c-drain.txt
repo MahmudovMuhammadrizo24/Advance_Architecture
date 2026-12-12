@@ -1,0 +1,23 @@
+$ dart run tool/burst.dart   (Step 6: HOTEL_EMAIL_SECONDS=1, capacity 10), then Ctrl+C at once
+Sending 30 bookings, one after another...
+
+Accepted: 30
+Rejected: 0
+Slowest booking: 213 ms
+Total: 0.5 s
+
+GET /stats
+{"searches":0,"databaseQueries":90,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":11,"notificationsRejected":19,"notificationsCompleted":0,"notificationsQueued":10}
+$ Ctrl+C to the app's console (AttachConsole + GenerateConsoleCtrlEvent)
+Ctrl+C sent: True
+(polled after the Ctrl+C helper had returned: the app's process was gone 7 s later)
+
+## The app's own output (its console was redirected to a file):
+Listening on http://localhost:5080 (PostgreSQL on port 15432, Redis on port 6379, slow step 0 ms, queue capacity 10)
+Stopping the app with 11 confirmations accepted and 2 sent so far...
+Draining the notification queue: 8 to go
+Notification worker stopped.
+accepted=11  completed=11  queued=0  rejected=19
+
+$ psql: the reservations
+30 Confirmed reservations

@@ -1,0 +1,10 @@
+$ dart run tool/burst.dart   (Step 3: HOTEL_EMAIL_SECONDS=1, HOTEL_QUEUE_CAPACITY=10000)
+Sending 30 bookings, one after another...
+
+Accepted: 30
+Rejected: 0
+Slowest booking: 226 ms
+Total: 0.6 s
+
+GET /stats
+{"searches":0,"databaseQueries":90,"cacheHits":0,"cacheMisses":0,"notificationsAccepted":30,"notificationsRejected":0,"notificationsCompleted":0,"notificationsQueued":29}
