@@ -1,0 +1,9 @@
+$ dart run tool/check_borders.dart
+Analyzed 10 files, 11 dependencies.
+
+Reservations uses only the public contracts of other modules KEPT
+Rooms does not depend on any other module KEPT
+Payments and Notifications do not depend on Reservations KEPT
+
+Borders: 3 kept, 0 broken.
+(exit code 0)

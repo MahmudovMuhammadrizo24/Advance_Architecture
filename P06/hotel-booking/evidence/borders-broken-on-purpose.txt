@@ -1,0 +1,41 @@
+Broken on purpose: line 2 of lib/reservations/booking.dart was
+  import '../notifications/internal/senders.dart';
+
+$ dart run tool/check_borders.dart
+Analyzed 10 files, 12 dependencies.
+
+BROKEN: Reservations uses only the public contracts of other modules
+  reservations is not allowed to import notifications/internal/senders.dart:
+  - reservations/booking.dart -> notifications/internal/senders.dart (l.2)
+
+Reservations uses only the public contracts of other modules BROKEN
+Rooms does not depend on any other module KEPT
+Payments and Notifications do not depend on Reservations KEPT
+
+Borders: 2 kept, 1 broken.
+(exit code 1)
+
+$ dart analyze
+Analyzing hotel-booking...
+
+warning - lib\reservations\booking.dart:2:8 - Unused import: '../notifications/internal/senders.dart'. Try removing the import directive. - unused_import
+
+1 issue found.
+
+$ dart test
++8 -1: test\architecture_test.dart: Border: Reservations uses only the public contracts of other modules [E]
+  Expected: empty
+    Actual: MappedListIterable<Dependency, String>:[
+              'reservations/booking.dart -> notifications/internal/senders.dart (l.2)'
+            ]
+  
+  package:matcher                   expect
+  test\architecture_test.dart 14:7  main.<fn>
+  
++11 -1: Some tests failed.
+
+Failing tests:
+  test\architecture_test.dart: Border: Reservations uses only the public contracts of other modules
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
