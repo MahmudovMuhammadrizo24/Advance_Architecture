@@ -1,0 +1,13 @@
+PostgreSQL's statement log (log_statement = 'all', log_line_prefix = '%m [%p] ') during the Step 1 race:
+one app instance, HOTEL_SLOW_STEP=1, no repair. [9784] is the PostgreSQL backend process: both requests used the same pooled connection, one statement at a time.
+
+2026-12-13 02:40:54.838 [9784] LOG:  execute <unnamed>/p/1: SELECT count(*) FROM reservations WHERE room = $1 AND status = 'Confirmed' AND check_in < $2 AND $3 < check_out
+2026-12-13 02:40:54.838 [9784] DETAIL:  Parameters: $1 = 'R7', $2 = '2026-11-14', $3 = '2026-11-12'
+2026-12-13 02:40:55.228 [9784] LOG:  execute <unnamed>/p/2: SELECT count(*) FROM reservations WHERE room = $1 AND status = 'Confirmed' AND check_in < $2 AND $3 < check_out
+2026-12-13 02:40:55.228 [9784] DETAIL:  Parameters: $1 = 'R7', $2 = '2026-11-14', $3 = '2026-11-12'
+2026-12-13 02:40:55.853 [9784] LOG:  execute <unnamed>/p/3: SELECT nextval('reservation_ids')
+2026-12-13 02:40:55.866 [9784] LOG:  execute <unnamed>/p/4: INSERT INTO reservations VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-12-13 02:40:55.866 [9784] DETAIL:  Parameters: $1 = 'R101', $2 = 'Maya', $3 = 'maya@example.com', $4 = 'R7', $5 = '2026-11-12', $6 = '2026-11-14', $7 = 'Confirmed'
+2026-12-13 02:40:56.234 [9784] LOG:  execute <unnamed>/p/5: SELECT nextval('reservation_ids')
+2026-12-13 02:40:56.239 [9784] LOG:  execute <unnamed>/p/6: INSERT INTO reservations VALUES ($1, $2, $3, $4, $5, $6, $7)
+2026-12-13 02:40:56.239 [9784] DETAIL:  Parameters: $1 = 'R102', $2 = 'Omar', $3 = 'omar@example.com', $4 = 'R7', $5 = '2026-11-12', $6 = '2026-11-14', $7 = 'Confirmed'

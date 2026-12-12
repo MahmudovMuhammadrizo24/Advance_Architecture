@@ -1,0 +1,21 @@
+$ bash tool/psql/merge-timeline.sh tool/psql/step5-maya.sql tool/psql/step5-omar.sql
+(Step 5: SELECT ... FOR UPDATE on the guard row, in the scratch database hotel_lab; Omar starts 0.1 s after Maya)
+
+  0.00s  Maya   BEGIN
+  0.01s  Maya   SELECT ... FOR UPDATE returned, so Maya holds the lock on R7
+  0.02s  Maya   overlap check sees 0
+  0.17s  Omar   BEGIN
+  0.17s  Omar   SELECT ... FOR UPDATE  ... waiting ...
+  1.04s  Maya   INSERT R101
+  1.04s  Maya   COMMIT, which releases the lock
+  1.04s  Omar   ... the wait ends, Omar now holds the lock
+  1.04s  Omar   overlap check sees 1
+  1.05s  Omar   refuses: Unavailable
+
+$ psql: confirmed reservations for R7
+  id  | guest_name | room |  check_in  | check_out  |  status   
+------+------------+------+------------+------------+-----------
+ R101 | Maya       | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+(1 row)
+
+Omar waited 0.87 seconds (0.17 s -> 1.04 s) at his FOR UPDATE for a room he was never going to get.

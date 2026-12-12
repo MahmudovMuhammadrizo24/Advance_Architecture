@@ -1,0 +1,42 @@
+## Step 7 on the main database. It still holds the double booking from Step 4:
+hotel=# SELECT id, guest_name, room, check_in, check_out, status FROM reservations ORDER BY id;
+  id  | guest_name | room |  check_in  | check_out  |  status   
+------+------------+------+------------+------------+-----------
+ R101 | Maya       | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+ R102 | Omar       | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+(2 rows)
+
+
+## 1. The constraint without btree_gist
+hotel=# ALTER TABLE reservations ADD CONSTRAINT reservations_no_overlap EXCLUDE USING gist (room WITH =, daterange(check_in, check_out, '[)') WITH &&) WHERE (status = 'Confirmed');
+ERROR:  data type text has no default operator class for access method "gist"
+HINT:  You must specify an operator class for the index or define a default operator class for the data type.
+
+## 2. With btree_gist, but over the rows that already break the rule (7.1)
+hotel=# CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE EXTENSION
+
+hotel=# ALTER TABLE reservations ADD CONSTRAINT reservations_no_overlap EXCLUDE USING gist (room WITH =, daterange(check_in, check_out, '[)') WITH &&) WHERE (status = 'Confirmed');
+ERROR:  could not create exclusion constraint "reservations_no_overlap"
+DETAIL:  Key (room, daterange(check_in, check_out, '[)'::text))=(R7, [2026-11-12,2026-11-14)) conflicts with key (room, daterange(check_in, check_out, '[)'::text))=(R7, [2026-11-12,2026-11-14)).
+
+## 3. Clean up first (7.2): cancel one of the two bookings. A real hotel would have to telephone Omar.
+hotel=# UPDATE reservations SET status = 'Cancelled' WHERE id = 'R102';
+UPDATE 1
+
+## 4. Now add the rule (7.3)
+hotel=# ALTER TABLE reservations ADD CONSTRAINT reservations_no_overlap EXCLUDE USING gist (room WITH =, daterange(check_in, check_out, '[)') WITH &&) WHERE (status = 'Confirmed');
+ALTER TABLE
+
+## 5. Prove no code path can get round it: a direct INSERT, the app not involved at all
+hotel=# INSERT INTO reservations (id, guest_name, guest_email, room, check_in, check_out, status) VALUES ('R999', 'Direct Insert', 'direct@example.com', 'R7', '2026-11-13', '2026-11-15', 'Confirmed');
+ERROR:  conflicting key value violates exclusion constraint "reservations_no_overlap"
+DETAIL:  Key (room, daterange(check_in, check_out, '[)'::text))=(R7, [2026-11-13,2026-11-15)) conflicts with existing key (room, daterange(check_in, check_out, '[)'::text))=(R7, [2026-11-12,2026-11-14)).
+
+## 6. A cancelled stay blocks nothing: the same INSERT as a Cancelled row is accepted, then removed again
+hotel=# INSERT INTO reservations (id, guest_name, guest_email, room, check_in, check_out, status) VALUES ('R998', 'Direct Insert', 'direct@example.com', 'R7', '2026-11-13', '2026-11-15', 'Cancelled');
+INSERT 0 1
+
+hotel=# DELETE FROM reservations WHERE id = 'R998';
+DELETE 1
+

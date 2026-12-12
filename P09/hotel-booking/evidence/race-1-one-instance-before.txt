@@ -1,0 +1,16 @@
+$ dart run tool/race_http.dart   (Step 1: one instance, HOTEL_SLOW_STEP=1, no repair)
+Two bookings for R7, 2026-11-12 to 2026-11-14, sent at the same moment.
+
+Maya -> 201 Created   {"id":"R101","status":"Confirmed","notificationFailed":false}
+Omar -> 201 Created   {"id":"R102","status":"Confirmed","notificationFailed":false}
+
+Confirmed reservations for R7 on 12-14 Nov: 2
+DOUBLE BOOKED: the room has two confirmed reservations for the same nights.
+
+$ psql: the confirmed reservations for R7
+  id  | room |  check_in  | check_out  |  status   
+------+------+------------+------------+-----------
+ R101 | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+ R102 | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+(2 rows)
+

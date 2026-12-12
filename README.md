@@ -12,6 +12,7 @@ Course assignments (PDP University), one folder per practice. All code is in **D
 | [P06](P06/) | Modular monolith: 4 modules (contract + `internal/`), wiring in `bin/main.dart`, Dart border checker for 3 rules, ADR-001, 12 tests |
 | [P07](P07/) | HTTP API (shelf) + PostgreSQL 18: OpenAPI contract, 3 endpoints, 4 API tests, capacity estimate, booking survives a restart, 16 tests |
 | [P08](P08/) | Measure, then cache: GET /stats, measurement tool, Redis cache-aside (TTL 30 s + version invalidation), stale result, hot key, ADR-002, 18 tests |
+| [P09](P09/) | Two guests, one room: race tool, trace from the PostgreSQL log, four repairs measured (lock, FOR UPDATE, version, exclusion constraint), ADR-003, 20 tests |
 
 ## Run
 

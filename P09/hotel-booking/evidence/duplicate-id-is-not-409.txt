@@ -1,0 +1,15 @@
+## A duplicate id is a real fault, not a double booking: the store must not answer 409 for it
+hotel=# SELECT setval('reservation_ids', 101, false);   -- the next booking gets R101, which exists
+101
+## Nora books R8 for 20-22 Nov (no overlap at all)
+Internal Server Error
+500
+## What the app logged for it
+ERROR
+POST /reservations
+Severity.error 23505: duplicate key value violates unique constraint "reservations_pkey" detail: Key (id)=(R101) already exists. table: reservations constraint reservations_pkey
+hotel=# SELECT setval('reservation_ids', (SELECT max(substr(id, 2)::int) FROM reservations) + 1, false);   -- put it right again
+102
+## Nora books R8 again: now it works
+{"id":"R102","status":"Confirmed","notificationFailed":false}
+201

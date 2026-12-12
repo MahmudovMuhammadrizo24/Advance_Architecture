@@ -1,0 +1,29 @@
+$ dart --version
+Dart SDK version: 3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on "windows_x64"
+
+$ dart analyze
+Analyzing hotel-booking...
+No issues found!
+
+$ dart test -r expanded -j 1
+00:00 +0: test\api_test.dart: API: search answers 200 with the free rooms
+00:00 +1: test\api_test.dart: API: booking answers 201, then 409 for a shared night
+00:00 +2: test\api_test.dart: API: wrong dates answer 400 with problem details
+00:00 +3: test\api_test.dart: API: cancel answers 204, then 404
+00:00 +4: test\api_test.dart: API: the second search is answered by the cache
+00:00 +5: test\api_test.dart: API: a booking and a cancel make the next search fresh
+00:00 +6: test\api_test.dart: API: two bookings at the same moment give the room one reservation
+00:00 +7: test\api_test.dart: API: the store refuses an overlapping save even without the pre-check
+00:01 +8: test\architecture_test.dart: Border: Reservations uses only the public contracts of other modules
+00:01 +9: test\architecture_test.dart: Border: Rooms does not depend on any other module
+00:01 +10: test\architecture_test.dart: Border: Payments and Notifications do not depend on Reservations
+00:01 +11: test\architecture_test.dart: The checker sees the real imports (guards against a silent pass)
+00:01 +12: test\booking_service_test.dart: R2: Maya gets R7 when it is free
+00:01 +13: test\booking_service_test.dart: R3: Omar is refused when a night is shared
+00:01 +14: test\booking_service_test.dart: R3 boundary: Nora can arrive on the day Maya leaves
+00:01 +15: test\booking_service_test.dart: R4: check-out must be after check-in
+00:01 +16: test\booking_service_test.dart: R5: cancelling frees the room again
+00:01 +17: test\booking_service_test.dart: R2: one confirmation per accepted booking
+00:01 +18: test\booking_service_test.dart: R6: a failed confirmation keeps the booking
+00:01 +19: test\booking_service_test.dart: SMS confirmations need no change to BookingService
+00:01 +20: All tests passed!

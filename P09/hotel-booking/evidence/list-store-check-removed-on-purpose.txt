@@ -1,0 +1,13 @@
+Broken on purpose: the overlap check in the list store's save was switched off (if (false)).
+
+$ dart test test/api_test.dart
+  Expected: [201, 409]
+    Actual: [201, 201]
+     Which: at location [1] is <201> instead of <409>
+  Expected: throws <Instance of 'OverlapRejected'>
+    Actual: <Closure: () => void>
+     Which: returned <null>
++6 -2: Some tests failed.
+Failing tests:
+  test/api_test.dart: API: the store refuses an overlapping save even without the pre-check
+  test/api_test.dart: API: two bookings at the same moment give the room one reservation

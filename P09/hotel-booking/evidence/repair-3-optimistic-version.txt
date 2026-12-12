@@ -1,0 +1,32 @@
+$ psql -d hotel_lab: UPDATE room_booking_guard SET version = 0; DELETE FROM reservations;
+$ bash tool/psql/merge-timeline.sh tool/psql/step6-maya.sql tool/psql/step6-omar.sql
+(Step 6: optimistic version checking on the guard row, in hotel_lab; Omar starts 0.1 s after Maya)
+
+  0.00s  Maya   BEGIN
+  0.01s  Maya   reads version = 0   (a plain SELECT: no lock, no wait)
+  0.01s  Maya   overlap check sees 0
+  0.20s  Omar   BEGIN
+  0.20s  Omar   reads version = 0   (the same version; Omar did not wait either)
+  0.20s  Omar   overlap check sees 0
+  0.20s  Omar   UPDATE ... WHERE version = 0 matched 1 row, so Omar owns the claim
+  0.21s  Omar   INSERT R102
+  0.21s  Omar   COMMIT
+  1.02s  Maya   UPDATE ... WHERE version = 0 matched 0 rows, so somebody else booked first
+  1.02s  Maya   ROLLBACK, then try again
+  1.02s  Maya   reads version = 1
+  1.03s  Maya   overlap check sees 1
+  1.03s  Maya   refuses: Unavailable
+
+$ psql: confirmed reservations for R7, and the guard row
+  id  | guest_name | room |  check_in  | check_out  |  status   
+------+------------+------+------------+------------+-----------
+ R102 | Omar       | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+(1 row)
+
+ room | version 
+------+---------
+ R7   |       1
+ R8   |       0
+(2 rows)
+
+Nobody waited for a lock. The request that lost (Maya) did its work twice instead.
