@@ -5,6 +5,7 @@ Course assignments (PDP University), one folder per practice. All code is in **D
 | Folder | Practice |
 |---|---|
 | [P01](P01/) | Course introduction workshop and project baseline (ticket-booking app), with an in-memory Dart model of the rules and 8 tests |
+| [P02](P02/) | Watch a process live: Dart parent/child with `Process.start`, process-tree observation on Windows, worksheet |
 
 ## Run
 

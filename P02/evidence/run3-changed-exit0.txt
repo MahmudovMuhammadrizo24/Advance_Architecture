@@ -1,0 +1,10 @@
+PARENT: PID=7088, starting child with this Dart runtime: C:\src\flutter\bin\cache\dart-sdk\bin\dart.exe
+PARENT: child PID is 13080; waiting for it to exit.
+CHILD: started
+CHILD: PID=8880 (parent says its PID is 7088)
+CHILD: os=windows Dart=3.14.2
+CHILD: CPU phase for 1.5 seconds...
+CHILD: CPU phase complete (13063451 loop iterations).
+CHILD: press Enter to continue and write synthetic lab output: CHILD: wrote synthetic data to output/child-result.txt
+CHILD: exiting with code 0.
+PARENT: exitCode completed; child exit code was 0.

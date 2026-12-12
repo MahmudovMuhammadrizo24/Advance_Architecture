@@ -1,0 +1,18 @@
+Snapshot taken from a second shell about 7 seconds after start, while the child
+was waiting for Enter (same run as run1-original.txt). Windows 11, Dart 3.14.2.
+
+Command:
+Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'dart*' } |
+  Select-Object ProcessId, ParentProcessId, Name, ThreadCount, WorkingSetKB, CommandLine
+
+ProcessId ParentProcessId Name       ThreadCount WorkingSetKB CommandLine (cut)
+--------- --------------- ----       ----------- ------------ -----------------
+    18868            8408 dart.exe             4         8344 dart.exe starter/parent.dart
+    17656           18868 dartvm.exe           8       194444 dartvm.exe --resolved_executable_name=...dart.exe
+     2136           17656 dart.exe             4         9108 dart.exe ...\P02\starter\child.dart
+    19400            2136 dartvm.exe          11       196924 dartvm.exe --resolved_executable_name=...dart.exe
+
+Matching lines printed by the programs (run1-original.txt):
+PARENT: PID=17656, starting child ...
+PARENT: child PID is 2136; waiting for it to exit.
+CHILD: PID=19400 (parent says its PID is 17656)

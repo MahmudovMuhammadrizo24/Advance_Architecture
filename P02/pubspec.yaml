@@ -1,0 +1,10 @@
+name: p02_process_lab
+description: P02 process lifecycle lab (parent starts, observes and waits for a child).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+
+dev_dependencies:
+  lints: ^6.0.0
