@@ -1,0 +1,19 @@
+Broken on purpose: the invalidate line in POST /reservations was commented out.
+
+$ dart test test/api_test.dart
+     Which: is different.
+            Expected: ... number":"R8","type": ...
+              Actual: ... number":"R7","type": ...
+                                    ^
+             Differ at offset 69
+  
+  package:matcher           expect
+  test\api_test.dart 155:5  main.<fn>
+  
++5 -1: Some tests failed.
+
+Failing tests:
+  test/api_test.dart: API: a booking and a cancel make the next search fresh
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

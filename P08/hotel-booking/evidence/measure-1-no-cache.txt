@@ -1,0 +1,6 @@
+$ dart run tool/measure.dart   (Step 1: no cache)
+1000 searches for 2026-11-12 to 2026-11-14
+Average: 12.8 ms
+p95: 23.9 ms
+Total: 12.8 s
+GET /stats difference: {"searches":1000,"databaseQueries":2000,"cacheHits":0,"cacheMisses":0}

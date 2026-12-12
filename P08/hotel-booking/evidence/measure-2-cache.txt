@@ -1,0 +1,12 @@
+$ redis-cli FLUSHALL
+OK
+$ redis-cli KEYS "availability:*"
+
+(empty)
+
+$ dart run tool/measure.dart   (Step 4: cache-aside, TTL 30 s)
+1000 searches for 2026-11-12 to 2026-11-14
+Average: 3.0 ms
+p95: 4.6 ms
+Total: 3.0 s
+GET /stats difference: {"searches":1000,"databaseQueries":2,"cacheHits":999,"cacheMisses":1}

@@ -1,0 +1,42 @@
+## What happens when Redis stops (the app keeps running)
+$ redis-cli SHUTDOWN NOSAVE
+Could not connect to Redis at 127.0.0.1:6379: Connection refused
+## Search 12-14 Nov (curl gives up after 5 s)
+Internal Server Error
+500
+(curl exit code 0)
+## Omar books R8 for 12-14 Nov
+Internal Server Error
+500
+(curl exit code 0)
+## The reservations table
+  id  | guest_name | room |  check_in  | check_out  |  status   
+------+------------+------+------------+------------+-----------
+ R101 | Maya       | R7   | 2026-11-12 | 2026-11-14 | Confirmed
+ R102 | Nora       | R8   | 2026-12-31 | 2027-01-02 | Confirmed
+ R103 | Omar       | R8   | 2026-11-12 | 2026-11-14 | Confirmed
+(3 rows)
+
+## Omar tries again (Redis still down): BookingService reads PostgreSQL and finds his R103
+{"title":"Unavailable","status":409,"detail":"The room is booked for at least one night of this stay."}
+409
+## The app log for the failed search and booking (shortened)
+ERROR
+GET /rooms/availability?checkIn=2026-11-12&checkOut=2026-11-14
+Bad state: StreamSink is closed
+ERROR
+POST /reservations
+Bad state: StreamSink is closed
+## Redis started again and the app restarted: a search works again
+{"checkIn":"2026-11-12","checkOut":"2026-11-14","rooms":[],"next":null}
+200
+## A second search: a hit on a copy with no free rooms
+{"checkIn":"2026-11-12","checkOut":"2026-11-14","rooms":[],"next":null}
+200
+$ redis-cli KEYS "availability:*"
+availability:v0:2026-11-12:2026-11-14
+$ redis-cli GET availability:v0:2026-11-12:2026-11-14   (an empty value: no free rooms)
+0000000  \n
+0000001
+## GET /stats
+{"searches":2,"databaseQueries":2,"cacheHits":1,"cacheMisses":1}
