@@ -1,0 +1,18 @@
+$ dart --version
+Dart SDK version: 3.14.2 (stable) (Tue Dec 1 00:07:37 2026 -0800) on "windows_x64"
+
+$ dart analyze
+Analyzing ticket_booking...
+No issues found!
+
+$ dart test -r expanded
+00:00 +0: loading test\worked_examples_test.dart
+00:00 +0: test\worked_examples_test.dart: FN1: 17 of 20 booked shows 3 available and saves nothing
+00:00 +1: test\worked_examples_test.dart: FN2: Alex books the 20th ticket and gets B42
+00:00 +2: test\worked_examples_test.dart: Example 1 / R1: last ticket, overlapping requests, count stays 20
+00:00 +3: test\worked_examples_test.dart: Example 1, broken model: check-then-save sells ticket 21
+00:00 +4: test\worked_examples_test.dart: Example 2: sold out saves nothing and keeps the count at 20
+00:00 +5: test\worked_examples_test.dart: Example 3 / R2: double click returns the same B42, saved once
+00:00 +6: test\worked_examples_test.dart: Example 4 / FN3: after a lost reply, My bookings shows B42
+00:00 +7: test\worked_examples_test.dart: Example 5 / Q3: email fails, booking stays confirmed, retry sends it
+00:00 +8: All tests passed!

@@ -1,0 +1,17 @@
+# Advanced Software Design and Architecture
+
+Course assignments (PDP University), one folder per practice. All code is in **Dart** (SDK 3.14).
+
+| Folder | Practice |
+|---|---|
+| [P01](P01/) | Course introduction workshop and project baseline (ticket-booking app), with an in-memory Dart model of the rules and 8 tests |
+
+## Run
+
+Each practice with code has its own Dart package. For example:
+
+```text
+cd P01/ticket_booking
+dart pub get
+dart test
+```

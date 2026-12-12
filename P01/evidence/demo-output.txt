@@ -1,0 +1,7 @@
+$ dart run example/demo.dart
+Friday: capacity 20, 19 confirmed. Alex and Emma click Book at once.
+Broken model:   Alex: Confirmed B42 | Emma: Confirmed B43 | saved count: 21
+BookingService: Alex: Confirmed B42 | Emma: Sold out | saved count: 20
+Alex clicks Book again: Confirmed B42
+My bookings (Alex): B42, Friday, Confirmed
+Confirmation emails sent: 1
