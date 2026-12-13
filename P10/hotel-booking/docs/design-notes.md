@@ -287,11 +287,12 @@ The booking rule is enforced where every writer must pass: the exclusion constra
 | `lib/notifications/internal/senders.dart` | `EmailNotificationSender(sendSeconds:)`, from `HOTEL_EMAIL_SECONDS` |
 | `lib/notifications/internal/queued.dart` | **NEW** `QueuedNotificationSender`: bounded queue, one or more workers, four counters, `close(drain:)` |
 | `lib/api.dart` | `GET /stats` adds the four notification counters when the app is wired with a queue |
+| `web/index.html`, `lib/api.dart` | **NEW, extra** A booking page at `GET /`: find free rooms, book, cancel, and `GET /stats` every second |
 | `bin/main.dart` | Wraps the email sender in the queue (`HOTEL_QUEUE_CAPACITY`, `HOTEL_WORKERS`); on Ctrl+C stops accepting, drains for at most `HOTEL_DRAIN_SECONDS`, and reports |
 | `docs/openapi.yaml` | Version 1.2.0: four new properties on `Stats` |
 | `tool/burst.dart` | **NEW** 30 bookings as fast as possible, then `GET /stats` |
 | `tool/shutdown_demo.dart` | **NEW** the queue's `close()` with and without the drain, in one process |
-| `test/api_test.dart` | + 3 queue tests |
+| `test/api_test.dart` | + 3 queue tests, + 1 page test |
 
 `BookingService` did not change: it already awaited the sender (since P04, in Dart), and the queue keeps the same `NotificationSender` promise. The --demo and --race paths still use the plain email sender.
 
@@ -312,7 +313,8 @@ The booking rule is enforced where every writer must pass: the exclusion constra
 - **Windows.** The shutdown hook only works if Ctrl+C reaches the process: started from Git Bash it never did, started from PowerShell it did.
 
 ## After
-- Tests: `dart test` → **23 passing**: 8 behaviour + 4 architecture + 11 API ([../evidence/test-output.txt](../evidence/test-output.txt)). The course's Dart version counts 22 (its border check has no self-test).
+- Tests: `dart test` → **24 passing**: 8 behaviour + 4 architecture + 12 API ([../evidence/test-output.txt](../evidence/test-output.txt)). The course's Dart version counts 22 (its border check has no self-test, and it has no booking page).
 - Borders: 3 kept, 0 broken. Demo: the nine lines. `--race`: "Only one guest has R7."
 - One booking with a one-second mail server: 17 ms (warm). A burst of 30: all 30 booked, 11 emails accepted, 19 refused and counted, never more than 10 queued.
 - Decision: [adr-004-notification-concurrency.md](adr-004-notification-concurrency.md). Measurements: [queue-trace.md](queue-trace.md).
+- Booking page (extra, not asked by the sheet): one HTML file with no libraries, served by the app at `GET /` so it shares the API's origin and needs no CORS. It is one more client of the HTTP contract, like `tool/burst.dart`: it calls only the four endpoints in `openapi.yaml` and knows nothing about the modules. Checked by hand: [../evidence/web-page-check.txt](../evidence/web-page-check.txt).

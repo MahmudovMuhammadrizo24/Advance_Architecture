@@ -1,5 +1,6 @@
 /// The HTTP API: three endpoints that turn HTTP requests into BookingService
-/// calls and back, and GET /stats with what the searches cost. It lives
+/// calls and back, GET /stats with what the searches cost, and GET / with a
+/// booking page that uses them. It lives
 /// outside the four modules and uses only their public contracts.
 /// bin/main.dart decides which store the endpoints use, through the unit of
 /// work.
@@ -156,6 +157,15 @@ Handler createApi(
         'notificationsQueued': counts.queued,
       },
     });
+  });
+
+  // A booking page for people: web/index.html, a client of the endpoints
+  // below like tool/burst.dart. Served by the same app, so it needs no CORS.
+  router.get('/', (Request request) {
+    return Response.ok(
+      File('web/index.html').readAsStringSync(),
+      headers: {'content-type': 'text/html; charset=utf-8'},
+    );
   });
 
   router.get('/openapi.yaml', (Request request) {

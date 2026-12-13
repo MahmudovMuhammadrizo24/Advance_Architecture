@@ -1,0 +1,38 @@
+P10 booking page, checked by hand in a browser on 2026-12-13.
+
+Setup: PostgreSQL on port 15432 with an empty hotel database (db/init.sql),
+Redis 8.10.3 on port 6379, the app started from PowerShell:
+
+$ $env:HOTEL_DB_PORT = "15432"; $env:HOTEL_EMAIL_SECONDS = "1"; dart run bin/main.dart
+Listening on http://localhost:5080 (PostgreSQL on port 15432, Redis on port 6379, slow step 0 ms, queue capacity 10)
+
+Opened http://localhost:5080/ . Each line below is what the page showed.
+
+1. Page load
+   GET /rooms/availability?checkIn=2026-12-14&checkOut=2026-12-16  200  389 ms (cold)
+   "2 free for 2026-12-14 to 2026-12-16": R7 Standard, R8 Deluxe
+   GET /stats panel: live, every second
+
+2. Book on R7 (guest Maya, maya@example.com)
+   POST /reservations  201  71 ms
+   "Booked R7: reservation R101, Confirmed, answered in 71 ms."
+   The search ran again by itself: GET /rooms/availability  200  16 ms, only R8 left
+   Stats right after: accepted 0, sent 0 (the poll had not come round yet)
+   Stats two seconds later: accepted 1, sent 1, waiting 0, refused 0
+   (the one-second email finished after the 71 ms answer)
+
+3. Cancel on R101 in "Bookings"
+   DELETE /reservations/R101  204  54 ms
+   The search ran again: R7 and R8 both free
+
+4. Cancel by id with R999
+   DELETE /reservations/R999  404  56 ms
+   "404 NotFound: There is no confirmed reservation R999."
+   The next search was a cache hit (cache hits 1): a 404 changes nothing,
+   so the cache is not emptied.
+
+Stats at the end: searches 4, database queries 11, cache hits 1,
+cache misses 3; accepted 1, sent 1, waiting 0, refused 0.
+Browser console: one 404 during step 4 (the R999 cancel, or the browser
+asking for /favicon.ico). The page then got an empty icon; after a reload
+the console had no errors.

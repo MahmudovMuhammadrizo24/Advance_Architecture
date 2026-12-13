@@ -1,5 +1,6 @@
-// The eleven API tests: HTTP in, HTTP out, with the reservations in a list and
-// the cache in a map (P08: two cache tests, P09: two concurrency, P10: three queue).
+// The twelve API tests: HTTP in, HTTP out, with the reservations in a list and
+// the cache in a map (P08: two cache tests, P09: two concurrency, P10: three
+// queue and the booking page).
 // A shelf app is a function from Request to Response, so the tests call it
 // directly: no server, no network, no database.
 import 'dart:async';
@@ -336,5 +337,21 @@ void main() {
     expect(counts.completed, 10);
     expect(counts.queued, 0);
     expect(slow.sent, 10);
+  });
+
+  test('Page: GET / answers the booking page, built on the API', () async {
+    final response = await send(newApp(), 'GET', '/');
+    expect(response.statusCode, 200);
+    expect(response.headers['content-type'], startsWith('text/html'));
+    final page = await response.readAsString();
+    expect(page, contains('<title>Hotel booking</title>'));
+    for (final endpoint in [
+      '/rooms/availability',
+      "'/reservations'",
+      '/reservations/',
+      "'/stats'",
+    ]) {
+      expect(page, contains(endpoint));
+    }
   });
 }
